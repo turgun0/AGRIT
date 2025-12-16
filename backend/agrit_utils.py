@@ -92,3 +92,28 @@ def weather_icon(code: Optional[int]) -> str:
     if code is None:
         return "cloud"
     return WEATHER_CODE_TO_ICON.get(int(code), "cloud")
+
+
+
+def normalize_image_base64_to_png(image_base64: str) -> str:
+    """Accepts raw base64 OR dataURL base64; returns PNG base64 (no dataURL prefix)."""
+    if not image_base64:
+        raise ValueError("image_base64 bo‘sh")
+
+    b64 = image_base64.strip()
+    if b64.startswith("data:") and "," in b64:
+        b64 = b64.split(",", 1)[1]
+
+    try:
+        raw = base64.b64decode(b64)
+    except Exception as e:
+        raise ValueError("Base64 o‘qilmadi") from e
+
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img = img.convert("RGBA")
+        out = io.BytesIO()
+        img.save(out, format="PNG")
+        return base64.b64encode(out.getvalue()).decode("utf-8")
+    except Exception as e:
+        raise ValueError("Rasm formati noto‘g‘ri") from e
