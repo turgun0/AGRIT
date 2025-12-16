@@ -15,7 +15,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from emergentintegrations.llm.chat import FileContent, LlmChat, UserMessage
 
-from .agrit_models import (
+from agrit_models import (
     AiChatRequest,
     AiChatResponse,
     AiPhotoRequest,
@@ -45,8 +45,8 @@ from .agrit_models import (
     TaskCreate,
     WeatherCurrent,
  )
-from .agrit_seed import ensure_demo_seed, reset_demo
-from .agrit_utils import get_device_id, get_role, new_id, now_utc, region_to_latlon, weather_icon
+from agrit_seed import ensure_demo_seed, reset_demo
+from agrit_utils import get_device_id, get_role, new_id, now_utc, region_to_latlon, weather_icon
 
 
 ROOT_DIR = Path(__file__).parent

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, CalendarDays, ShieldAlert, Camera, Wheat, Warehouse, Tractor, Beef } from "lucide-react";

@@ -5,7 +5,7 @@ from typing import Any, Dict, List
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-from .agrit_utils import new_id, now_utc, region_to_latlon
+from agrit_utils import new_id, now_utc, region_to_latlon
 
 
 def _demo_price_history(price: int) -> List[Dict[str, Any]]:
