@@ -118,7 +118,14 @@ export default function LessonsPage() {
                         data-testid={`lesson-open-${it.id}`}
                         variant="secondary"
                         className="rounded-full"
-                        onClick={() => window.open(it.url, "_blank")}
+                        onClick={() => {
+                          setProgress((p) => {
+                            const next = { ...p, [it.id]: Math.min(100, (p[it.id] || 0) + 20) };
+                            localStorage.setItem("agrit_lesson_progress", JSON.stringify(next));
+                            return next;
+                          });
+                          window.open(it.url, "_blank");
+                        }}
                       >
                         <ExternalLink className="mr-2 h-4 w-4" />
                         Ochish
