@@ -41,8 +41,8 @@ export default function BottomNav() {
                   "group flex flex-col items-center justify-center rounded-xl px-1 py-2 text-[10px] sm:text-xs",
                   "transition-colors",
                   isActive
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground hover:bg-secondary/80 hover:text-secondary-foreground",
                 ].join(" ")
               }
             >

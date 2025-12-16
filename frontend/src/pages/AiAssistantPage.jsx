@@ -24,7 +24,7 @@ function bubbleClass({ role, level }) {
 function Bubble({ role, text, level, testid }) {
   const isMe = role === "user";
   return (
-    <div data-testid={testid} className={`flex ${isMe ? "justify-start" : "justify-end"}`}>
+    <div data-testid={testid} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[85%] rounded-[12px] px-4 py-3 text-sm ${bubbleClass({ role, level })}`}>
         {text}
       </div>

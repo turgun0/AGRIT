@@ -1053,7 +1053,7 @@ async def ai_chat(
 
     await _save_ai_message(device_id, payload.session_id, "user", payload.text)
 
-    chat = _llm_chat(payload.session_id)
+    chat = _llm_chat(payload.session_id, key_override=x_agrit_llm_key)
     try:
         answer = await chat.send_message(UserMessage(text=payload.text))
     except Exception as e:
@@ -1085,7 +1085,7 @@ async def ai_photo(
         "Agar aniq bo‘lmasa, taxminiy deb yozing."
     )
 
-    chat = _llm_chat(payload.session_id)
+    chat = _llm_chat(payload.session_id, key_override=x_agrit_llm_key)
     safe_png_b64 = normalize_image_base64_to_png(payload.image_base64)
 
     msg = UserMessage(
