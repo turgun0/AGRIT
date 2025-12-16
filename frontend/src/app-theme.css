@@ -1,0 +1,67 @@
+@layer base {
+  :root {
+    /* Earth-tone palette */
+    --background: 42 33% 97%; /* warm sand */
+    --foreground: 144 20% 12%; /* dark green-brown */
+
+    --card: 40 33% 98%;
+    --card-foreground: 144 20% 12%;
+
+    --popover: 40 33% 98%;
+    --popover-foreground: 144 20% 12%;
+
+    --primary: 142 32% 22%; /* deep green */
+    --primary-foreground: 40 33% 98%;
+
+    --secondary: 36 35% 93%; /* wheat */
+    --secondary-foreground: 144 20% 14%;
+
+    --muted: 36 26% 92%;
+    --muted-foreground: 144 10% 35%;
+
+    --accent: 26 84% 52%; /* orange soil */
+    --accent-foreground: 40 33% 98%;
+
+    --destructive: 6 68% 50%;
+    --destructive-foreground: 40 33% 98%;
+
+    --border: 30 22% 86%;
+    --input: 30 22% 86%;
+    --ring: 142 32% 22%;
+
+    --radius: 0.9rem;
+
+    --chart-1: 142 40% 35%;
+    --chart-2: 26 84% 52%;
+    --chart-3: 30 55% 40%;
+    --chart-4: 160 35% 32%;
+    --chart-5: 45 80% 45%;
+  }
+
+  .dark {
+    --background: 145 14% 7%;
+    --foreground: 40 33% 96%;
+
+    --card: 145 14% 9%;
+    --card-foreground: 40 33% 96%;
+
+    --popover: 145 14% 9%;
+    --popover-foreground: 40 33% 96%;
+
+    --primary: 142 45% 45%;
+    --primary-foreground: 145 14% 10%;
+
+    --secondary: 145 10% 15%;
+    --secondary-foreground: 40 33% 96%;
+
+    --muted: 145 10% 15%;
+    --muted-foreground: 40 12% 70%;
+
+    --accent: 26 84% 55%;
+    --accent-foreground: 145 14% 10%;
+
+    --border: 145 10% 18%;
+    --input: 145 10% 18%;
+    --ring: 142 45% 45%;
+  }
+}
