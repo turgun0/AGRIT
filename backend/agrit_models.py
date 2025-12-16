@@ -17,6 +17,8 @@ class Profile(ApiBase):
     region: str
     role: Literal["farmer", "admin"] = "farmer"
     language: str = "uz"
+    email: Optional[str] = None
+    phone: Optional[str] = None
     created_at: datetime
 
 
@@ -24,6 +26,8 @@ class ProfileUpdate(ApiBase):
     name: Optional[str] = None
     region: Optional[str] = None
     language: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class Farm(ApiBase):
