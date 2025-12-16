@@ -1,0 +1,10 @@
+{
+  "name": "AGRIT",
+  "short_name": "AGRIT",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F130D",
+  "theme_color": "#1F3B2C",
+  "description": "AGRIT — fermerlar uchun sodda agro super-app",
+  "icons": []
+}
