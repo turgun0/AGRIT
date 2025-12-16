@@ -57,6 +57,22 @@ export default function SettingsPage() {
     })();
   }, []);
 
+  async function onResetDemo() {
+    await demoReset();
+    window.location.reload();
+  }
+
+  function onSaveLlmKey() {
+    const k = (llmKey || "").trim();
+    if (k) {
+      localStorage.setItem("agrit_llm_key", k);
+    } else {
+      localStorage.removeItem("agrit_llm_key");
+    }
+    window.location.reload();
+  }
+
+
   async function onSave() {
     setSaving(true);
     try {
