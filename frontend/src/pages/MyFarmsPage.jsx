@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, CalendarDays, ShieldAlert, Camera, Wheat, Warehouse, Tractor, Beef } from "lucide-react";
+import { Plus, CalendarDays, ShieldAlert, Camera, Wheat, Warehouse, Tractor, Beef, Egg } from "lucide-react";
 
 import TopBar from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
@@ -23,13 +23,18 @@ const ASSET_ICON_MAP = {
   field: Wheat,
   greenhouse: Warehouse,
   livestock: Beef,
+  poultry: Egg,
   equipment: Tractor,
 };
 
 function groupAssets(assets) {
-  const g = { field: [], greenhouse: [], livestock: [], equipment: [] };
+  const g = { field: [], greenhouse: [], livestock: [], poultry: [], equipment: [] };
   (assets || []).forEach((a) => {
     if (g[a.type]) g[a.type].push(a);
+    // Backward-compatible: treat poultry as livestock for now if backend doesn't support
+    if (a.type === "livestock" && a.data?.animal_type?.toLowerCase?.().includes("parr")) {
+      g.poultry.push(a);
+    }
   });
   return g;
 }
@@ -153,7 +158,7 @@ export default function MyFarmsPage() {
   const grouped = useMemo(() => groupAssets(assets), [assets]);
 
   const summary = useMemo(() => {
-    const types = ["field", "greenhouse", "livestock", "equipment"];
+    const types = ["field", "greenhouse", "livestock", "poultry", "equipment"];
     const out = {};
     types.forEach((t) => {
       const items = grouped[t] || [];
@@ -308,6 +313,15 @@ export default function MyFarmsPage() {
             status={summary.livestock?.status || "green"}
             nextTask={summary.livestock?.nextTask}
             risk={summary.livestock?.risk}
+            onOpen={() => nav(`/assets/livestock`)}
+          />
+          <FarmCard
+            title="Parranda"
+            type="poultry"
+            count={summary.poultry?.count || 0}
+            status={summary.poultry?.status || "green"}
+            nextTask={summary.poultry?.nextTask}
+            risk={summary.poultry?.risk}
             onOpen={() => nav(`/assets/livestock`)}
           />
           <FarmCard
