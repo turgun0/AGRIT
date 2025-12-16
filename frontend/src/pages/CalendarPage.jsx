@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, ChevronLeft, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";

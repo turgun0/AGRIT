@@ -4,8 +4,7 @@ module.exports = {
     'react-app/jest'
   ],
   rules: {
-    // Disable problematic rules that are causing compilation errors
-    'react-hooks/exhaustive-deps': 'off',
-    'react-hooks/set-state-in-effect': 'off'
+    // keep default rules; custom rules can be added here if needed
+    'react-hooks/exhaustive-deps': 'off'
   }
 };
