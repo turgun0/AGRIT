@@ -46,7 +46,15 @@ from agrit_models import (
     WeatherCurrent,
  )
 from agrit_seed import ensure_demo_seed, reset_demo
-from agrit_utils import get_device_id, get_role, new_id, now_utc, region_to_latlon, weather_icon
+from agrit_utils import (
+    get_device_id,
+    get_role,
+    new_id,
+    now_utc,
+    normalize_image_base64_to_png,
+    region_to_latlon,
+    weather_icon,
+)
 
 
 ROOT_DIR = Path(__file__).parent
@@ -1069,9 +1077,11 @@ async def ai_photo(payload: AiPhotoRequest, x_agrit_device_id: Optional[str] = H
     )
 
     chat = _llm_chat(payload.session_id)
+    safe_png_b64 = normalize_image_base64_to_png(payload.image_base64)
+
     msg = UserMessage(
         text=prompt,
-        file_contents=[FileContent(content_type="image", file_content_base64=payload.image_base64)],
+        file_contents=[FileContent(content_type="image", file_content_base64=safe_png_b64)],
     )
 
     await _save_ai_message(device_id, payload.session_id, "user", {"type": "photo", "text": prompt})
