@@ -43,6 +43,11 @@ export default function SettingsPage() {
   const [llmProviderMode, setLlmProviderMode] = useState("emergent");
   const [llmKey, setLlmKey] = useState(localStorage.getItem("agrit_llm_key") || "");
 
+  useEffect(() => {
+    setLlmKey(localStorage.getItem("agrit_llm_key") || "");
+  }, []);
+
+
   const [exportResult, setExportResult] = useState(null);
 
   useEffect(() => {
