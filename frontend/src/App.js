@@ -1,54 +1,55 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+import AgritLayout from "@/components/AgritLayout";
 
+import MyFarmsPage from "@/pages/MyFarmsPage";
+import MarketPage from "@/pages/MarketPage";
+import AiAssistantPage from "@/pages/AiAssistantPage";
+import RentalsPage from "@/pages/RentalsPage";
+import CommunityPage from "@/pages/CommunityPage";
+import LessonsPage from "@/pages/LessonsPage";
+import NewsPage from "@/pages/NewsPage";
+import SettingsPage from "@/pages/SettingsPage";
+import CalendarPage from "@/pages/CalendarPage";
+import NazoratPage from "@/pages/NazoratPage";
+import PhotoAiPage from "@/pages/PhotoAiPage";
+import AssetsListPage from "@/pages/AssetsListPage";
+
+import { seedDemo } from "@/lib/agritApi";
+
+export default function App() {
   useEffect(() => {
-    helloWorldApi();
+    // Demo seed (idempotent)
+    seedDemo().catch(() => {
+      // ignore
+    });
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
+    <div data-testid="app-root" className="min-h-screen">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
+          <Route element={<AgritLayout />}> 
+            <Route path="/" element={<MyFarmsPage />} />
+            <Route path="/market" element={<MarketPage />} />
+            <Route path="/ai" element={<AiAssistantPage />} />
+            <Route path="/rentals" element={<RentalsPage />} />
+            <Route path="/community" element={<CommunityPage />} />
+            <Route path="/lessons" element={<LessonsPage />} />
+            <Route path="/news" element={<NewsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+
+            {/* sub-pages */}
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/nazorat" element={<NazoratPage />} />
+            <Route path="/photo-ai" element={<PhotoAiPage />} />
+            <Route path="/assets/:type" element={<AssetsListPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
     </div>
   );
 }
-
-export default App;
