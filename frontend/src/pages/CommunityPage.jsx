@@ -327,7 +327,7 @@ export default function CommunityPage() {
                       ))
                     ) : (
                       <div data-testid="community-chats-empty" className="rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground">
-                        Hozircha chat yo‘q. "AGRIT Kontakt" orqali boshlang.
+                        Hozircha chat yo‘q. AGRIT Kontakt orqali boshlang.
                       </div>
                     )}
                   </div>

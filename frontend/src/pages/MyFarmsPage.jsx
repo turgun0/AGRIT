@@ -19,20 +19,12 @@ function statusPill(status) {
   return "bg-[#1F3B2C] text-white";
 }
 
-function iconForType(type) {
-  switch (type) {
-    case "field":
-      return Wheat;
-    case "greenhouse":
-      return Warehouse;
-    case "livestock":
-      return Beef;
-    case "equipment":
-      return Tractor;
-    default:
-      return Wheat;
-  }
-}
+const ASSET_ICON_MAP = {
+  field: Wheat,
+  greenhouse: Warehouse,
+  livestock: Beef,
+  equipment: Tractor,
+};
 
 function groupAssets(assets) {
   const g = { field: [], greenhouse: [], livestock: [], equipment: [] };
@@ -43,7 +35,7 @@ function groupAssets(assets) {
 }
 
 function FarmCard({ title, type, count, status, nextTask, risk, onOpen }) {
-  const Icon = iconForType(type);
+  const Icon = ASSET_ICON_MAP[type] || Wheat;
   return (
     <Card data-testid={`asset-card-${type}`} className="border-border bg-card">
       <CardContent className="p-4">

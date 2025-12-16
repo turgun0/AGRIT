@@ -1304,7 +1304,7 @@ async def list_lessons(category: Optional[str] = None):
     if category:
         q["category"] = category
     lessons = await db.lessons.find(q, {"_id": 0}).sort("created_at", -1).to_list(500)
-    return [Lesson(**l) for l in lessons]
+    return [Lesson(**lesson_doc) for lesson_doc in lessons]
 
 
 @api_router.post("/lessons/bookmark")

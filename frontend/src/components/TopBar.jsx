@@ -1,28 +1,27 @@
 import React from "react";
-import { Cloud, CloudRain, CloudSun, CloudFog, CloudLightning, Snowflake } from "lucide-react";
+import {
+  Cloud,
+  CloudRain,
+  CloudSun,
+  CloudFog,
+  CloudLightning,
+  Snowflake,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-function iconFor(code) {
-  switch (code) {
-    case "sun":
-      return CloudSun;
-    case "sun-cloud":
-      return CloudSun;
-    case "fog":
-      return CloudFog;
-    case "rain":
-      return CloudRain;
-    case "storm":
-      return CloudLightning;
-    case "snow":
-      return Snowflake;
-    default:
-      return Cloud;
-  }
-}
+const WEATHER_ICON_MAP = {
+  sun: CloudSun,
+  "sun-cloud": CloudSun,
+  fog: CloudFog,
+  rain: CloudRain,
+  storm: CloudLightning,
+  snow: Snowflake,
+  cloud: Cloud,
+};
 
 export default function TopBar({ title, subtitle, weather, right }) {
-  const Icon = iconFor(weather?.icon);
+  const iconKey = weather?.icon || "cloud";
+  const Icon = WEATHER_ICON_MAP[iconKey] || Cloud;
 
   return (
     <div data-testid="top-bar" className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
