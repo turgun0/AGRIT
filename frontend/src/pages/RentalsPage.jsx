@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Plus, Search, MapPin } from "lucide-react";
+import { ChevronRight, Plus, Search, MapPin, Bookmark } from "lucide-react";
 
 import TopBar from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
@@ -165,14 +165,38 @@ export default function RentalsPage() {
                     </div>
                   </div>
 
-                  <Button
-                    data-testid={`rental-contact-${it.id}`}
-                    className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90"
-                    onClick={() => nav("/community")}
-                  >
-                    Aloqa
-                    <ChevronRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <div className="flex flex-col items-end gap-2">
+                    <Button
+                      data-testid={`rental-contact-${it.id}`}
+                      className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90"
+                      onClick={() => nav("/community")}
+                    >
+                      Aloqa
+                      <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                    <Button
+                      data-testid={`rental-apply-${it.id}`}
+                      className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+                      onClick={() => nav("/community")}
+                    >
+                      Apply
+                    </Button>
+                    <Button
+                      data-testid={`rental-save-${it.id}`}
+                      variant="secondary"
+                      className="rounded-full"
+                      onClick={() => {
+                        const key = "agrit_saved_rentals";
+                        const cur = JSON.parse(localStorage.getItem(key) || "[]");
+                        const next = cur.includes(it.id) ? cur.filter((x) => x !== it.id) : [...cur, it.id];
+                        localStorage.setItem(key, JSON.stringify(next));
+                        window.dispatchEvent(new Event("storage"));
+                      }}
+                    >
+                      <Bookmark className="mr-2 h-4 w-4" />
+                      Save
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

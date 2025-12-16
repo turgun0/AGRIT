@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 
 import { bookmarkLesson, bootstrap, getLessonBookmarks, listLessons } from "@/lib/agritApi";
 
@@ -14,6 +15,13 @@ export default function LessonsPage() {
   const [tab, setTab] = useState("all");
   const [items, setItems] = useState([]);
   const [bookmarks, setBookmarks] = useState([]);
+  const [progress, setProgress] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("agrit_lesson_progress") || "{}");
+    } catch {
+      return {};
+    }
+  });
 
   async function reload() {
     const b = await bootstrap();
