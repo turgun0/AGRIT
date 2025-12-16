@@ -229,6 +229,7 @@ async def ensure_demo_seed(db: AsyncIOMotorDatabase, device_id: str) -> Dict[str
         "location": "Samarqand bozori",
         "region": "Samarqand",
         "image_base64": None,
+        "availability": "available",
         "price_history": _demo_price_history(8500),
         "created_at": now_utc(),
     }

@@ -12,22 +12,41 @@ import { aiChat, aiPhoto, bootstrap } from "@/lib/agritApi";
 import { fileToBase64 } from "@/lib/offline";
 
 function bubbleClass({ role, level }) {
-  const isMe = role === "user";
-  if (isMe) return "bg-primary text-primary-foreground";
+  // UX spec: Left = Farmer, Right = AI
+  const isFarmer = role === "user";
+  if (isFarmer) return "bg-secondary/15 text-foreground";
 
   // AI color-coded responses: Green OK, Orange Ehtiyot, Red Muammo
   if (level === "danger") return "bg-[#B91C1C] text-white";
   if (level === "warn") return "bg-accent text-accent-foreground";
-  return "bg-primary/10 text-foreground";
+  return "bg-primary text-primary-foreground";
 }
 
 function Bubble({ role, text, level, testid }) {
-  const isMe = role === "user";
+  const isFarmer = role === "user";
   return (
-    <div data-testid={testid} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
+    <div data-testid={testid} className={`flex ${isFarmer ? "justify-start" : "justify-end"}`}>
       <div className={`max-w-[85%] rounded-[12px] px-4 py-3 text-sm ${bubbleClass({ role, level })}`}>
         {text}
       </div>
+    </div>
+  );
+}
+
+function dayKey(ts) {
+  try {
+    return new Date(ts).toISOString().slice(0, 10);
+  } catch {
+    return "";
+  }
+}
+
+function DateSeparator({ label, testid }) {
+  return (
+    <div data-testid={testid} className="flex items-center justify-center py-1">
+      <span className="rounded-full bg-secondary/20 px-3 py-1 text-[11px] text-muted-foreground">
+        {label}
+      </span>
     </div>
   );
 }
@@ -38,11 +57,13 @@ export default function AiAssistantPage() {
   const [boot, setBoot] = useState(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+
   const [msgs, setMsgs] = useState([
     {
       role: "assistant",
       level: "ok",
       text: "Salom! Men AGRIT AI Yordamchiman. Savolingizni yozing (masalan: qachon sug‘oray?).",
+      ts: Date.now(),
     },
   ]);
 
@@ -59,18 +80,19 @@ export default function AiAssistantPage() {
     const q = text.trim();
     if (!q) return;
 
-    setMsgs((m) => [...m, { role: "user", text: q }]);
+    setMsgs((m) => [...m, { role: "user", text: q, ts: Date.now() }]);
     setText("");
     setBusy(true);
     try {
       const res = await aiChat(sessionId, q);
       const lower = (res.answer_text || "").toLowerCase();
-      const level = lower.includes("muammo") || lower.includes("kasallik")
-        ? "danger"
-        : lower.includes("ehtiyot") || lower.includes("ogohlant")
-          ? "warn"
-          : "ok";
-      setMsgs((m) => [...m, { role: "assistant", level, text: res.answer_text }]);
+      const level =
+        lower.includes("muammo") || lower.includes("kasallik")
+          ? "danger"
+          : lower.includes("ehtiyot") || lower.includes("ogohlant")
+            ? "warn"
+            : "ok";
+      setMsgs((m) => [...m, { role: "assistant", level, text: res.answer_text, ts: Date.now() }]);
     } finally {
       setBusy(false);
     }
@@ -80,7 +102,7 @@ export default function AiAssistantPage() {
     const b64 = await fileToBase64(file);
     setBusy(true);
     try {
-      setMsgs((m) => [...m, { role: "user", text: "[Rasm yuborildi]" }]);
+      setMsgs((m) => [...m, { role: "user", text: "[Rasm yuborildi]", ts: Date.now() }]);
       const res = await aiPhoto(sessionId, b64, null);
       const t =
         `Kasallik/zararkunanda: ${res.result.disease_or_pest}\n` +
@@ -88,12 +110,31 @@ export default function AiAssistantPage() {
         `Bosqich: ${res.result.growth_stage}\n` +
         `Og‘irlik: ${res.result.severity}\n` +
         `Tavsiya: ${(res.result.action_steps || []).slice(0, 4).join("; ")}`;
-      const level = res?.result?.severity === "yuqori" ? "danger" : res?.result?.severity === "o‘rtacha" ? "warn" : "ok";
-      setMsgs((m) => [...m, { role: "assistant", level, text: t }]);
+      const level =
+        res?.result?.severity === "yuqori"
+          ? "danger"
+          : res?.result?.severity === "o‘rtacha"
+            ? "warn"
+            : "ok";
+      setMsgs((m) => [...m, { role: "assistant", level, text: t, ts: Date.now() }]);
     } finally {
       setBusy(false);
     }
   }
+
+  const renderMsgs = useMemo(() => {
+    const out = [];
+    let prevDay = null;
+    msgs.forEach((m, idx) => {
+      const d = dayKey(m.ts);
+      if (d && d !== prevDay) {
+        out.push({ kind: "sep", id: `sep-${d}-${idx}`, label: d });
+        prevDay = d;
+      }
+      out.push({ kind: "msg", id: `m-${idx}`, msg: m, idx });
+    });
+    return out;
+  }, [msgs]);
 
   return (
     <div data-testid="page-ai" className="mx-auto max-w-3xl">
@@ -115,13 +156,24 @@ export default function AiAssistantPage() {
       />
 
       <div className="px-4 pb-6">
-        <Card data-testid="ai-chat-card" className="rounded-3xl">
+        <Card data-testid="ai-chat-card" className="rounded-[12px] shadow-[var(--agrit-shadow)]">
           <CardContent className="p-0">
             <ScrollArea data-testid="ai-chat-scroll" className="h-[520px]">
               <div className="space-y-3 p-4">
-                {msgs.map((m, idx) => (
-                  <Bubble key={idx} role={m.role} text={m.text} level={m.level} testid={`ai-bubble-${idx}`} />
-                ))}
+                {renderMsgs.map((x) => {
+                  if (x.kind === "sep") {
+                    return <DateSeparator key={x.id} label={x.label} testid={`ai-date-sep-${x.label}`} />;
+                  }
+                  return (
+                    <Bubble
+                      key={x.id}
+                      role={x.msg.role}
+                      text={x.msg.text}
+                      level={x.msg.level}
+                      testid={`ai-bubble-${x.idx}`}
+                    />
+                  );
+                })}
               </div>
             </ScrollArea>
 
@@ -135,7 +187,12 @@ export default function AiAssistantPage() {
                     className="hidden"
                     onChange={(e) => e.target.files?.[0] && onPickImage(e.target.files[0])}
                   />
-                  <Button data-testid="ai-attach-button" variant="secondary" className="rounded-2xl" disabled={busy}>
+                  <Button
+                    data-testid="ai-attach-button"
+                    variant="secondary"
+                    className="rounded-2xl"
+                    disabled={busy}
+                  >
                     <ImageIcon className="h-4 w-4" />
                   </Button>
                 </label>
@@ -169,7 +226,7 @@ export default function AiAssistantPage() {
           </CardContent>
         </Card>
 
-        <div className="mt-4 text-sm text-muted-foreground">
+        <div data-testid="ai-hint" className="mt-4 text-sm text-muted-foreground">
           Eslatma: Internet zaif bo‘lsa, qisqa savollar bering.
         </div>
       </div>
