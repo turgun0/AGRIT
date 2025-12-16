@@ -175,12 +175,10 @@ export default function CommunityPage() {
       setBoot(b);
       await reloadChats();
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (activeChat?.id) reloadMessages(activeChat.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChat?.id]);
 
   const filteredChats = useMemo(() => {
