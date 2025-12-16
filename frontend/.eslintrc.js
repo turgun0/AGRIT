@@ -8,5 +8,7 @@ module.exports = {
     'react-hooks/exhaustive-deps': 'off',
     // React 19 + certain async patterns can trigger false positives in this rule
     'react-hooks/set-state-in-effect': 'off'
+
+
   }
 };
