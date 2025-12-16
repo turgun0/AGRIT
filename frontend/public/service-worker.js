@@ -1,14 +1,17 @@
-/* AGRIT Service Worker (simple app shell + API GET cache)
-   Offline mode: read-only cache (as per user choice 3A)
+/* AGRIT Service Worker
+   Goal: Offline read-only support WITHOUT breaking updates.
+   Strategy:
+   - Navigation requests: network-first (fallback cached index)
+   - API GET: network-first (fallback cached JSON)
+   - Static same-origin: cache-first (best effort)
 */
 
-const CACHE_NAME = "agrit-cache-v1";
-const API_CACHE = "agrit-api-cache-v1";
+const CACHE_NAME = "agrit-cache-v2";
+const API_CACHE = "agrit-api-cache-v2";
 
 const APP_SHELL = [
-  "/",
-  "/index.html",
   "/manifest.webmanifest",
+  "/index.html",
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,7 +33,7 @@ self.addEventListener("activate", (event) => {
           .filter((k) => ![CACHE_NAME, API_CACHE].includes(k))
           .map((k) => caches.delete(k)),
       );
-      self.clients.claim();
+      await self.clients.claim();
     })(),
   );
 });
@@ -44,10 +47,34 @@ function isApiGet(request) {
   }
 }
 
+function isNavigation(request) {
+  return request.mode === "navigate";
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
 
-  // Network-first for API GET
+  // 1) Navigation: network-first, fallback to cached index
+  if (isNavigation(req)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok) {
+            cache.put("/index.html", fresh.clone());
+          }
+          return fresh;
+        } catch {
+          const cached = await cache.match("/index.html");
+          return cached || fetch(req);
+        }
+      })(),
+    );
+    return;
+  }
+
+  // 2) API GET: network-first, fallback cache
   if (isApiGet(req)) {
     event.respondWith(
       (async () => {
@@ -73,15 +100,21 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for app shell
+  // 3) Same-origin static: cache-first
   event.respondWith(
     (async () => {
+      const url = new URL(req.url);
+      if (url.origin !== self.location.origin) {
+        return fetch(req);
+      }
+
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(req);
       if (cached) return cached;
+
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.ok && req.url.startsWith(self.location.origin)) {
+        if (fresh && fresh.ok) {
           cache.put(req, fresh.clone());
         }
         return fresh;
