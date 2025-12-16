@@ -29,12 +29,15 @@ export function getApiClient() {
   const deviceId = getDeviceId();
   const role = getRole();
 
+  const llmKey = localStorage.getItem("agrit_llm_key") || "";
+
   const client = axios.create({
     baseURL: API_BASE,
     timeout: 25000,
     headers: {
       "X-AGRIT-DEVICE-ID": deviceId,
       "X-AGRIT-ROLE": role,
+      ...(llmKey ? { "X-AGRIT-LLM-KEY": llmKey } : {}),
     },
   });
 
@@ -264,5 +267,23 @@ export async function listNews() {
 export async function exportCsv(scope) {
   const api = getApiClient();
   const { data } = await api.get("/export/csv", { params: { scope } });
+  return data;
+}
+
+export async function demoReset() {
+  const api = getApiClient();
+  const { data } = await api.post("/demo/reset");
+  return data;
+}
+
+export async function aiPhotoHistory(limit = 50) {
+  const api = getApiClient();
+  const { data } = await api.get("/ai/history/photos", { params: { limit } });
+  return data;
+}
+
+export async function updateAsset(assetId, payload) {
+  const api = getApiClient();
+  const { data } = await api.put(`/assets/${assetId}`, payload);
   return data;
 }

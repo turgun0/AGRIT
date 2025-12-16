@@ -1124,7 +1124,36 @@ async def ai_photo(
                 "recommended_task": "Agro-kalendar: ko‘rik",
             }
 
+    # Save Photo AI history (archive) - best effort
+    try:
+        await db.photo_ai_history.insert_one(
+            {
+                "id": new_id(),
+                "device_id": device_id,
+                "session_id": payload.session_id,
+                "image_base64": safe_png_b64,
+                "result": parsed,
+                "created_at": now_utc(),
+            }
+        )
+    except Exception:
+        pass
+
     return AiPhotoResponse(session_id=payload.session_id, result=parsed, raw_text=raw)
+
+
+
+@api_router.get("/ai/history/photos", response_model=List[PhotoHistoryItem])
+async def ai_photo_history(
+    limit: int = 50,
+    x_agrit_device_id: Optional[str] = Header(default=None),
+):
+    device_id = get_device_id(x_agrit_device_id)
+    await ensure_demo_seed(db, device_id)
+
+    limit = max(1, min(200, int(limit)))
+    items = await db.photo_ai_history.find({"device_id": device_id}, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return [PhotoHistoryItem(**i) for i in items]
 
 
 # ----------------------------
@@ -1155,20 +1184,6 @@ async def community_users(
 async def community_chats(x_agrit_device_id: Optional[str] = Header(default=None)):
     device_id = get_device_id(x_agrit_device_id)
     await ensure_demo_seed(db, device_id)
-
-
-@api_router.get("/ai/history/photos", response_model=List[PhotoHistoryItem])
-async def ai_photo_history(
-    limit: int = 50,
-    x_agrit_device_id: Optional[str] = Header(default=None),
-):
-    device_id = get_device_id(x_agrit_device_id)
-    await ensure_demo_seed(db, device_id)
-
-    limit = max(1, min(200, int(limit)))
-    items = await db.photo_ai_history.find({"device_id": device_id}, {"_id": 0}).sort("created_at", -1).to_list(limit)
-    return [PhotoHistoryItem(**i) for i in items]
-
     prof = await _get_profile(device_id)
     chats = await db.chats.find({"member_ids": prof["id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
     return [Chat(**c) for c in chats]
