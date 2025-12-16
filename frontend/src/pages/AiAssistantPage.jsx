@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Send, Image as ImageIcon } from "lucide-react";
+import { ChevronLeft, Send, Image as ImageIcon, Video } from "lucide-react";
 
 import TopBar from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
@@ -122,6 +122,25 @@ export default function AiAssistantPage() {
     }
   }
 
+  async function onPickVideo(file) {
+    // Spec requires attach video; AI video analysis is not enabled in MVP.
+    setBusy(true);
+    try {
+      setMsgs((m) => [...m, { role: "user", text: `[Video yuborildi] (${file.name})`, ts: Date.now() }]);
+      setMsgs((m) => [
+        ...m,
+        {
+          role: "assistant",
+          level: "warn",
+          text: "Video tahlili hozircha beta. Iltimos rasm yuboring yoki matn bilan tushuntiring.",
+          ts: Date.now(),
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const renderMsgs = useMemo(() => {
     const out = [];
     let prevDay = null;
@@ -188,12 +207,30 @@ export default function AiAssistantPage() {
                     onChange={(e) => e.target.files?.[0] && onPickImage(e.target.files[0])}
                   />
                   <Button
-                    data-testid="ai-attach-button"
+                    data-testid="ai-attach-image-button"
                     variant="secondary"
                     className="rounded-2xl"
                     disabled={busy}
                   >
                     <ImageIcon className="h-4 w-4" />
+                  </Button>
+                </label>
+
+                <label className="cursor-pointer">
+                  <input
+                    data-testid="ai-video-input"
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => e.target.files?.[0] && onPickVideo(e.target.files[0])}
+                  />
+                  <Button
+                    data-testid="ai-attach-video-button"
+                    variant="secondary"
+                    className="rounded-2xl"
+                    disabled={busy}
+                  >
+                    <Video className="h-4 w-4" />
                   </Button>
                 </label>
 

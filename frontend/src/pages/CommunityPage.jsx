@@ -5,6 +5,7 @@ import {
   Search,
   Send,
   Image as ImageIcon,
+  Video,
   Smile,
   Users,
   User,
@@ -48,27 +49,20 @@ function ChatRow({ chat, active, onClick }) {
         [
           "w-full text-left rounded-2xl px-3 py-3",
           "transition-colors",
-          active ? "bg-secondary" : "hover:bg-secondary/70",
+          active ? "bg-secondary/15" : "hover:bg-secondary/10",
         ].join(" ")
       }
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div
-            data-testid={`community-chat-row-title-${chat.id}`}
-            className="truncate text-sm font-semibold"
-          >
+          <div data-testid={`community-chat-row-title-${chat.id}`} className="truncate text-sm font-semibold">
             {chat.type === "group" ? chat.name || "Guruh" : "Shaxsiy chat"}
           </div>
           <div className="text-xs text-muted-foreground">
             {chat.type === "group" ? `${chat.member_ids.length} a’zo` : "1-to-1"}
           </div>
         </div>
-        <Badge
-          data-testid={`community-chat-row-type-${chat.id}`}
-          variant="secondary"
-          className="rounded-full"
-        >
+        <Badge data-testid={`community-chat-row-type-${chat.id}`} variant="secondary" className="rounded-full">
           {chat.type === "group" ? "Guruh" : "Shaxsiy"}
         </Badge>
       </div>
@@ -78,16 +72,13 @@ function ChatRow({ chat, active, onClick }) {
 
 function MessageBubble({ msg, isMine, onLike, onBookmark, onDelete, canModerate }) {
   return (
-    <div
-      data-testid={`community-message-${msg.id}`}
-      className={`flex ${isMine ? "justify-end" : "justify-start"}`}
-    >
+    <div data-testid={`community-message-${msg.id}`} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
       <div className={isMine ? "max-w-[88%]" : "max-w-[88%]"}>
         <div
           className={
             isMine
-              ? "rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground"
-              : "rounded-2xl bg-secondary px-4 py-3 text-sm text-foreground"
+              ? "rounded-[12px] bg-primary px-4 py-3 text-sm text-primary-foreground"
+              : "rounded-[12px] bg-secondary/15 px-4 py-3 text-sm text-foreground"
           }
         >
           <div className="text-[10px] opacity-80">{new Date(msg.created_at).toLocaleString()}</div>
@@ -96,12 +87,21 @@ function MessageBubble({ msg, isMine, onLike, onBookmark, onDelete, canModerate 
               {msg.text}
             </div>
           ) : msg.media_base64 ? (
-            <img
-              data-testid={`community-message-media-${msg.id}`}
-              src={`data:${msg.type === "video" ? "video/mp4" : "image/jpeg"};base64,${msg.media_base64}`}
-              alt="media"
-              className="mt-2 max-h-60 w-full rounded-xl object-cover"
-            />
+            msg.type === "video" ? (
+              <video
+                data-testid={`community-message-video-${msg.id}`}
+                className="mt-2 w-full rounded-xl"
+                controls
+                src={`data:video/mp4;base64,${msg.media_base64}`}
+              />
+            ) : (
+              <img
+                data-testid={`community-message-media-${msg.id}`}
+                src={`data:image/jpeg;base64,${msg.media_base64}`}
+                alt="media"
+                className="mt-2 max-h-60 w-full rounded-xl object-cover"
+              />
+            )
           ) : (
             <div data-testid={`community-message-empty-${msg.id}`} className="mt-1">
               [Media]
@@ -200,13 +200,10 @@ export default function CommunityPage() {
     const list = chats.filter((c) => c.type === mode);
     if (!search.trim()) return list;
     const s = search.trim().toLowerCase();
-    return list.filter(
-      (c) => (c.name || "").toLowerCase().includes(s) || c.id.toLowerCase().includes(s),
-    );
+    return list.filter((c) => (c.name || "").toLowerCase().includes(s) || c.id.toLowerCase().includes(s));
   }, [chats, mode, search]);
 
   const suggestions = useMemo(() => {
-    // static suggestion: same region first
     const region = boot?.profile?.region;
     if (!region) return [];
     return (contacts || []).filter((c) => c.region === region).slice(0, 3);
@@ -268,11 +265,7 @@ export default function CommunityPage() {
   async function createGroup() {
     const memberIds = Object.keys(selected).filter((k) => selected[k]);
     if (!memberIds.length) return;
-    const chat = await createGroupChat({
-      name: groupName,
-      member_ids: memberIds,
-      photo_base64: null,
-    });
+    const chat = await createGroupChat({ name: groupName, member_ids: memberIds, photo_base64: null });
     setGroupOpen(false);
     setMode("group");
     await reloadChats();
@@ -299,12 +292,12 @@ export default function CommunityPage() {
       />
 
       <div className="px-4 pb-6">
-        <Card data-testid="community-shell" className="rounded-3xl">
+        <Card data-testid="community-shell" className="rounded-[12px] shadow-[var(--agrit-shadow)]">
           <CardContent className="p-0">
             <div className="border-b border-border p-3">
               <div className="flex items-center justify-between gap-2">
                 <Tabs value={mode} onValueChange={setMode}>
-                  <TabsList data-testid="community-mode-toggle" className="rounded-2xl bg-secondary">
+                  <TabsList data-testid="community-mode-toggle" className="rounded-2xl bg-secondary/15">
                     <TabsTrigger data-testid="community-mode-private" className="rounded-2xl" value="private">
                       Shaxsiy Chat
                     </TabsTrigger>
@@ -352,10 +345,7 @@ export default function CommunityPage() {
                         />
                       ))
                     ) : (
-                      <div
-                        data-testid="community-chats-empty"
-                        className="rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground"
-                      >
+                      <div data-testid="community-chats-empty" className="rounded-2xl bg-secondary/10 p-3 text-sm text-muted-foreground">
                         Hozircha chat yo‘q. AGRIT Kontakt orqali boshlang.
                       </div>
                     )}
@@ -397,16 +387,23 @@ export default function CommunityPage() {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) =>
-                              e.target.files?.[0] && onAttach(e.target.files[0], "image")
-                            }
+                            onChange={(e) => e.target.files?.[0] && onAttach(e.target.files[0], "image")}
                           />
-                          <Button
-                            data-testid="community-attach-image-button"
-                            variant="secondary"
-                            className="rounded-2xl"
-                          >
+                          <Button data-testid="community-attach-image-button" variant="secondary" className="rounded-2xl">
                             <ImageIcon className="h-4 w-4" />
+                          </Button>
+                        </label>
+
+                        <label className="cursor-pointer">
+                          <input
+                            data-testid="community-attach-video-input"
+                            type="file"
+                            accept="video/*"
+                            className="hidden"
+                            onChange={(e) => e.target.files?.[0] && onAttach(e.target.files[0], "video")}
+                          />
+                          <Button data-testid="community-attach-video-button" variant="secondary" className="rounded-2xl">
+                            <Video className="h-4 w-4" />
                           </Button>
                         </label>
 
@@ -469,7 +466,7 @@ export default function CommunityPage() {
                   key={u.id}
                   data-testid={`community-contact-${u.id}`}
                   onClick={() => onContactClick(u)}
-                  className="w-full rounded-2xl bg-secondary/60 px-3 py-3 text-left transition-colors hover:bg-secondary"
+                  className="w-full rounded-2xl bg-secondary/10 px-3 py-3 text-left transition-colors hover:bg-secondary/15"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
@@ -481,11 +478,7 @@ export default function CommunityPage() {
                         <div className="text-xs text-muted-foreground">{u.region}</div>
                       </div>
                     </div>
-                    <Badge
-                      data-testid={`community-contact-region-${u.id}`}
-                      variant="secondary"
-                      className="rounded-full"
-                    >
+                    <Badge data-testid={`community-contact-region-${u.id}`} variant="secondary" className="rounded-full">
                       {u.region}
                     </Badge>
                   </div>
@@ -525,7 +518,7 @@ export default function CommunityPage() {
                     <div
                       key={u.id}
                       data-testid={`community-group-member-${u.id}`}
-                      className="flex items-center justify-between rounded-2xl bg-secondary/60 px-3 py-2"
+                      className="flex items-center justify-between rounded-2xl bg-secondary/10 px-3 py-2"
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">{u.name}</div>
@@ -534,9 +527,7 @@ export default function CommunityPage() {
                       <Checkbox
                         data-testid={`community-group-checkbox-${u.id}`}
                         checked={!!selected[u.id]}
-                        onCheckedChange={(v) =>
-                          setSelected((s) => ({ ...s, [u.id]: !!v }))
-                        }
+                        onCheckedChange={(v) => setSelected((s) => ({ ...s, [u.id]: !!v }))}
                       />
                     </div>
                   ))}
