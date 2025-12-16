@@ -171,6 +171,7 @@ export default function CommunityPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     (async () => {
       const b = await bootstrap();
       setBoot(b);
