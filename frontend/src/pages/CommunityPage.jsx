@@ -176,6 +176,7 @@ export default function CommunityPage() {
       setBoot(b);
       await reloadChats();
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
