@@ -1,5 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
@@ -55,14 +54,21 @@ function ChatRow({ chat, active, onClick }) {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div data-testid={`community-chat-row-title-${chat.id}`} className="truncate text-sm font-semibold">
+          <div
+            data-testid={`community-chat-row-title-${chat.id}`}
+            className="truncate text-sm font-semibold"
+          >
             {chat.type === "group" ? chat.name || "Guruh" : "Shaxsiy chat"}
           </div>
           <div className="text-xs text-muted-foreground">
             {chat.type === "group" ? `${chat.member_ids.length} a’zo` : "1-to-1"}
           </div>
         </div>
-        <Badge data-testid={`community-chat-row-type-${chat.id}`} variant="secondary" className="rounded-full">
+        <Badge
+          data-testid={`community-chat-row-type-${chat.id}`}
+          variant="secondary"
+          className="rounded-full"
+        >
           {chat.type === "group" ? "Guruh" : "Shaxsiy"}
         </Badge>
       </div>
@@ -72,7 +78,10 @@ function ChatRow({ chat, active, onClick }) {
 
 function MessageBubble({ msg, isMine, onLike, onBookmark, onDelete, canModerate }) {
   return (
-    <div data-testid={`community-message-${msg.id}`} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+    <div
+      data-testid={`community-message-${msg.id}`}
+      className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+    >
       <div className={isMine ? "max-w-[88%]" : "max-w-[88%]"}>
         <div
           className={
@@ -156,39 +165,52 @@ export default function CommunityPage() {
   const role = getRoleValue();
   const canModerate = role === "admin";
 
-  async function reloadChats() {
-    const list = await communityChats();
-    setChats(list);
-    if (!activeChat && list?.[0]) {
-      setActiveChat(list[0]);
-    }
-  }
-
-  async function reloadMessages(chatId) {
+  const reloadMessages = useCallback(async (chatId) => {
     if (!chatId) return;
     const msgs = await communityMessages(chatId);
     setMessages(msgs);
-  }
+  }, []);
+
+  const selectChat = useCallback(
+    async (chat) => {
+      setActiveChat(chat);
+      await reloadMessages(chat?.id);
+    },
+    [reloadMessages],
+  );
+
+  const reloadChats = useCallback(async () => {
+    const list = await communityChats();
+    setChats(list);
+
+    if (!activeChat && list?.[0]) {
+      await selectChat(list[0]);
+    }
+  }, [activeChat, selectChat]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     (async () => {
       const b = await bootstrap();
       setBoot(b);
       await reloadChats();
     })();
-  }, []);
-
-  useEffect(() => {
-    if (activeChat?.id) reloadMessages(activeChat.id);
-  }, [activeChat?.id]);
+  }, [reloadChats]);
 
   const filteredChats = useMemo(() => {
     const list = chats.filter((c) => c.type === mode);
     if (!search.trim()) return list;
     const s = search.trim().toLowerCase();
-    return list.filter((c) => (c.name || "").toLowerCase().includes(s) || c.id.toLowerCase().includes(s));
+    return list.filter(
+      (c) => (c.name || "").toLowerCase().includes(s) || c.id.toLowerCase().includes(s),
+    );
   }, [chats, mode, search]);
+
+  const suggestions = useMemo(() => {
+    // static suggestion: same region first
+    const region = boot?.profile?.region;
+    if (!region) return [];
+    return (contacts || []).filter((c) => c.region === region).slice(0, 3);
+  }, [boot?.profile?.region, contacts]);
 
   async function openContacts() {
     const us = await communityUsers({ q: search || undefined });
@@ -199,9 +221,9 @@ export default function CommunityPage() {
   async function onContactClick(u) {
     const chat = await createPrivateChat(u.id);
     setContactOpen(false);
-    await reloadChats();
     setMode("private");
-    setActiveChat(chat);
+    await reloadChats();
+    await selectChat(chat);
   }
 
   async function onSend() {
@@ -222,18 +244,18 @@ export default function CommunityPage() {
 
   async function onLike(id) {
     await likeMessage(id);
-    await reloadMessages(activeChat.id);
+    await reloadMessages(activeChat?.id);
   }
 
   async function onBookmark(id) {
     await bookmarkMessage(id);
-    await reloadMessages(activeChat.id);
+    await reloadMessages(activeChat?.id);
   }
 
   async function onDelete(id) {
     if (!canModerate) return;
     await deleteMessage(id);
-    await reloadMessages(activeChat.id);
+    await reloadMessages(activeChat?.id);
   }
 
   async function openGroupCreation() {
@@ -246,11 +268,15 @@ export default function CommunityPage() {
   async function createGroup() {
     const memberIds = Object.keys(selected).filter((k) => selected[k]);
     if (!memberIds.length) return;
-    const chat = await createGroupChat({ name: groupName, member_ids: memberIds, photo_base64: null });
+    const chat = await createGroupChat({
+      name: groupName,
+      member_ids: memberIds,
+      photo_base64: null,
+    });
     setGroupOpen(false);
-    await reloadChats();
     setMode("group");
-    setActiveChat(chat);
+    await reloadChats();
+    await selectChat(chat);
   }
 
   return (
@@ -322,11 +348,14 @@ export default function CommunityPage() {
                           key={c.id}
                           chat={c}
                           active={activeChat?.id === c.id}
-                          onClick={() => setActiveChat(c)}
+                          onClick={() => selectChat(c)}
                         />
                       ))
                     ) : (
-                      <div data-testid="community-chats-empty" className="rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground">
+                      <div
+                        data-testid="community-chats-empty"
+                        className="rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground"
+                      >
                         Hozircha chat yo‘q. AGRIT Kontakt orqali boshlang.
                       </div>
                     )}
@@ -368,9 +397,15 @@ export default function CommunityPage() {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) => e.target.files?.[0] && onAttach(e.target.files[0], "image")}
+                            onChange={(e) =>
+                              e.target.files?.[0] && onAttach(e.target.files[0], "image")
+                            }
                           />
-                          <Button data-testid="community-attach-image-button" variant="secondary" className="rounded-2xl">
+                          <Button
+                            data-testid="community-attach-image-button"
+                            variant="secondary"
+                            className="rounded-2xl"
+                          >
                             <ImageIcon className="h-4 w-4" />
                           </Button>
                         </label>
@@ -446,12 +481,22 @@ export default function CommunityPage() {
                         <div className="text-xs text-muted-foreground">{u.region}</div>
                       </div>
                     </div>
-                    <Badge data-testid={`community-contact-region-${u.id}`} variant="secondary" className="rounded-full">
+                    <Badge
+                      data-testid={`community-contact-region-${u.id}`}
+                      variant="secondary"
+                      className="rounded-full"
+                    >
                       {u.region}
                     </Badge>
                   </div>
                 </button>
               ))}
+
+              {suggestions.length ? (
+                <div data-testid="community-suggestions" className="mt-2 text-xs text-muted-foreground">
+                  Tavsiya (hududingiz): {suggestions.map((x) => x.name).join(", ")}
+                </div>
+              ) : null}
             </div>
           </DialogContent>
         </Dialog>
@@ -489,7 +534,9 @@ export default function CommunityPage() {
                       <Checkbox
                         data-testid={`community-group-checkbox-${u.id}`}
                         checked={!!selected[u.id]}
-                        onCheckedChange={(v) => setSelected((s) => ({ ...s, [u.id]: !!v }))}
+                        onCheckedChange={(v) =>
+                          setSelected((s) => ({ ...s, [u.id]: !!v }))
+                        }
                       />
                     </div>
                   ))}
