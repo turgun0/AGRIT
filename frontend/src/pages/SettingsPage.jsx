@@ -195,7 +195,7 @@ export default function SettingsPage() {
                   onCheckedChange={(v) => {
                     setAdminMode(!!v);
                     setRole(v ? "admin" : "farmer");
-                    // reload page
+                    // refresh
                     window.location.reload();
                   }}
                 />
