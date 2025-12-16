@@ -1,11 +1,15 @@
-/* Keep minimal; Tailwind handles most styling. */
-
-/* IMPORTANT: do not center everything; farmers read naturally from left */
+/* Tailwind handles most styling; we add a few global UX touches */
 
 html,
 body,
 #root {
   height: 100%;
+  font-family: Inter, Roboto, Poppins, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+}
+
+/* Subtle shadow + rounding defaults */
+:root {
+  --agrit-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
 }
 
 /* Hide Emergent badge on mobile-like usage inside app */

@@ -37,7 +37,7 @@ function groupAssets(assets) {
 function FarmCard({ title, type, count, status, nextTask, risk, onOpen }) {
   const Icon = ASSET_ICON_MAP[type] || Wheat;
   return (
-    <Card data-testid={`asset-card-${type}`} className="border-border bg-card">
+    <Card data-testid={`asset-card-${type}`} className="border-border bg-card rounded-[12px] shadow-[var(--agrit-shadow)]">
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -65,7 +65,7 @@ function FarmCard({ title, type, count, status, nextTask, risk, onOpen }) {
           <div className="flex flex-col items-end gap-2">
             <span
               data-testid={`asset-card-status-${type}`}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${statusPill(status)}`}
+              className={`rounded-[999px] px-3 py-1 text-xs font-semibold ${statusPill(status)}`}
             >
               {status === "red" ? "Xavf" : status === "yellow" ? "E’tibor" : "Yaxshi"}
             </span>
@@ -230,7 +230,7 @@ export default function MyFarmsPage() {
       <TopBar title={title} subtitle={subtitle} weather={weather} />
 
       <div className="px-4 pb-6">
-        <div className="rounded-3xl border border-border bg-gradient-to-b from-secondary/80 to-background p-4">
+        <div className="rounded-[12px] border border-border bg-background p-4 shadow-[var(--agrit-shadow)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div data-testid="my-farms-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight">
@@ -321,7 +321,7 @@ export default function MyFarmsPage() {
           />
         </div>
 
-        <div className="mt-5 rounded-2xl border border-border bg-card p-4">
+        <div className="mt-5 rounded-[12px] border border-border bg-card p-4 shadow-[var(--agrit-shadow)]">
           <div data-testid="calendar-preview-title" className="text-sm font-semibold">
             Bugungi vazifalar
           </div>

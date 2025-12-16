@@ -167,7 +167,7 @@ export default function MarketPage() {
           </div>
         </div>
 
-        <div className="mt-4 rounded-3xl border border-border bg-gradient-to-b from-secondary/80 to-background p-4">
+        <div className="mt-4 rounded-[12px] border border-border bg-background p-4 shadow-[var(--agrit-shadow)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="text-base font-semibold">Market Intelligence</div>

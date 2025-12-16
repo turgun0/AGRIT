@@ -11,17 +11,21 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { aiChat, aiPhoto, bootstrap } from "@/lib/agritApi";
 import { fileToBase64 } from "@/lib/offline";
 
-function Bubble({ role, text, testid }) {
+function bubbleClass({ role, level }) {
+  const isMe = role === "user";
+  if (isMe) return "bg-primary text-primary-foreground";
+
+  // AI color-coded responses: Green OK, Orange Ehtiyot, Red Muammo
+  if (level === "danger") return "bg-[#B91C1C] text-white";
+  if (level === "warn") return "bg-accent text-accent-foreground";
+  return "bg-primary/10 text-foreground";
+}
+
+function Bubble({ role, text, level, testid }) {
   const isMe = role === "user";
   return (
-    <div data-testid={testid} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-      <div
-        className={
-          isMe
-            ? "max-w-[85%] rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground"
-            : "max-w-[85%] rounded-2xl bg-secondary px-4 py-3 text-sm text-foreground"
-        }
-      >
+    <div data-testid={testid} className={`flex ${isMe ? "justify-start" : "justify-end"}`}>
+      <div className={`max-w-[85%] rounded-[12px] px-4 py-3 text-sm ${bubbleClass({ role, level })}`}>
         {text}
       </div>
     </div>
@@ -37,6 +41,7 @@ export default function AiAssistantPage() {
   const [msgs, setMsgs] = useState([
     {
       role: "assistant",
+      level: "ok",
       text: "Salom! Men AGRIT AI Yordamchiman. Savolingizni yozing (masalan: qachon sug‘oray?).",
     },
   ]);
@@ -59,7 +64,13 @@ export default function AiAssistantPage() {
     setBusy(true);
     try {
       const res = await aiChat(sessionId, q);
-      setMsgs((m) => [...m, { role: "assistant", text: res.answer_text }]);
+      const lower = (res.answer_text || "").toLowerCase();
+      const level = lower.includes("muammo") || lower.includes("kasallik")
+        ? "danger"
+        : lower.includes("ehtiyot") || lower.includes("ogohlant")
+          ? "warn"
+          : "ok";
+      setMsgs((m) => [...m, { role: "assistant", level, text: res.answer_text }]);
     } finally {
       setBusy(false);
     }
@@ -77,7 +88,8 @@ export default function AiAssistantPage() {
         `Bosqich: ${res.result.growth_stage}\n` +
         `Og‘irlik: ${res.result.severity}\n` +
         `Tavsiya: ${(res.result.action_steps || []).slice(0, 4).join("; ")}`;
-      setMsgs((m) => [...m, { role: "assistant", text: t }]);
+      const level = res?.result?.severity === "yuqori" ? "danger" : res?.result?.severity === "o‘rtacha" ? "warn" : "ok";
+      setMsgs((m) => [...m, { role: "assistant", level, text: t }]);
     } finally {
       setBusy(false);
     }
@@ -108,7 +120,7 @@ export default function AiAssistantPage() {
             <ScrollArea data-testid="ai-chat-scroll" className="h-[520px]">
               <div className="space-y-3 p-4">
                 {msgs.map((m, idx) => (
-                  <Bubble key={idx} role={m.role} text={m.text} testid={`ai-bubble-${idx}`} />
+                  <Bubble key={idx} role={m.role} text={m.text} level={m.level} testid={`ai-bubble-${idx}`} />
                 ))}
               </div>
             </ScrollArea>
