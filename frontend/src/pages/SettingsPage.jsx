@@ -36,6 +36,13 @@ export default function SettingsPage() {
   const [adminMode, setAdminMode] = useState(getRoleValue() === "admin");
 
   const [exportScope, setExportScope] = useState("assets");
+  const [demoMode, setDemoMode] = useState(true);
+  const [offlineMode, setOfflineMode] = useState(true);
+  const [pushNotifications, setPushNotifications] = useState(false);
+
+  const [llmProviderMode, setLlmProviderMode] = useState("emergent");
+  const [llmKey, setLlmKey] = useState(localStorage.getItem("agrit_llm_key") || "");
+
   const [exportResult, setExportResult] = useState(null);
 
   useEffect(() => {
