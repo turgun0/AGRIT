@@ -149,7 +149,7 @@ export default function MarketPage() {
               onClick={() => setOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Post E'lon
+              E’lon berish
             </Button>
           </div>
 
