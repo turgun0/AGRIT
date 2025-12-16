@@ -115,6 +115,7 @@ export default function AssetsListPage() {
                       ) : null}
                     </div>
                   </div>
+                  </button>
                 </CardContent>
               </Card>
             ))}
