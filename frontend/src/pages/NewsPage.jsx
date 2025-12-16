@@ -30,6 +30,15 @@ export default function NewsPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
+                    {it.image_url ? (
+                      <img
+                        data-testid={`news-image-${it.id}`}
+                        src={it.image_url}
+                        alt={it.title}
+                        className="mb-3 h-40 w-full rounded-[12px] object-cover"
+                        loading="lazy"
+                      />
+                    ) : null}
                     <div data-testid={`news-title-${it.id}`} className="text-base font-semibold">
                       {it.title}
                     </div>

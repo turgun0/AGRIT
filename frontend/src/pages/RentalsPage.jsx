@@ -141,6 +141,16 @@ export default function RentalsPage() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
+                    {(it.media_url || it.media_base64) ? (
+                      <img
+                        data-testid={`rental-image-${it.id}`}
+                        src={it.media_base64 ? `data:image/jpeg;base64,${it.media_base64}` : it.media_url}
+                        alt="ijara"
+                        className="mb-3 h-28 w-full rounded-[12px] object-cover"
+                        loading="lazy"
+                      />
+                    ) : null}
+
                     <div data-testid={`rental-desc-${it.id}`} className="text-base font-semibold truncate">
                       {it.description}
                     </div>

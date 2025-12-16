@@ -268,6 +268,16 @@ export default function MarketPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
+                        {(it.image_url || it.image_base64) ? (
+                          <img
+                            data-testid={`market-card-image-${it.id}`}
+                            src={it.image_base64 ? `data:image/jpeg;base64,${it.image_base64}` : it.image_url}
+                            alt={it.name}
+                            className="mb-3 h-32 w-full rounded-[12px] object-cover"
+                            loading="lazy"
+                          />
+                        ) : null}
+
                         <div data-testid={`market-card-name-${it.id}`} className="text-base font-semibold truncate">
                           {it.name}
                         </div>
