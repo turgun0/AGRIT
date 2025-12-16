@@ -81,9 +81,14 @@ export default function AssetsListPage() {
         {cards.length ? (
           <div className="grid gap-3">
             {cards.map((c) => (
-              <Card data-testid={`asset-row-${c.id}`} key={c.id} className="rounded-3xl">
+              <Card data-testid={`asset-row-${c.id}`} key={c.id} className="rounded-[12px] shadow-[var(--agrit-shadow)]">
                 <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-3">
+                  <button
+                    data-testid={`asset-row-open-${c.id}`}
+                    className="w-full text-left"
+                    onClick={() => nav(`/asset/${c.id}`)}
+                  >
+                    <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div data-testid={`asset-row-name-${c.id}`} className="text-base font-semibold">
                         {c.name}
