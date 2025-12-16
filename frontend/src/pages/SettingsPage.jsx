@@ -19,7 +19,7 @@ const REGIONS = [
   "Samarqand",
   "Buxoro",
   "Andijon",
-  "Farg‘ona",
+  "Farg'ona",
   "Namangan",
   "Qashqadaryo",
   "Surxondaryo",
@@ -27,7 +27,7 @@ const REGIONS = [
   "Navoiy",
   "Jizzax",
   "Sirdaryo",
-  "Qoraqalpog‘iston",
+  "Qoraqalpog'iston",
 ];
 
 export default function SettingsPage() {
@@ -176,6 +176,115 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        <Card data-testid="settings-notifications-card" className="mt-4 rounded-3xl">
+          <CardContent className="p-4">
+            <div className="text-base font-semibold">Bildirishnomalar</div>
+            <div className="mt-1 text-sm text-muted-foreground">Push ogohlantirish (demo)</div>
+
+            <div className="mt-4 flex items-center justify-between rounded-2xl bg-secondary/15 px-3 py-3">
+              <div>
+                <div className="text-sm font-semibold">Push notifications</div>
+                <div className="text-xs text-muted-foreground">Muhim alertlar uchun</div>
+              </div>
+              <Switch
+                data-testid="settings-push-toggle"
+                checked={pushNotifications}
+                onCheckedChange={(v) => setPushNotifications(!!v)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="settings-modes-card" className="mt-4 rounded-3xl">
+          <CardContent className="p-4">
+            <div className="text-base font-semibold">Rejimlar</div>
+            <div className="mt-1 text-sm text-muted-foreground">Demo / Offline (o'qish)</div>
+
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between rounded-2xl bg-secondary/15 px-3 py-3">
+                <div>
+                  <div className="text-sm font-semibold">Demo mode</div>
+                  <div className="text-xs text-muted-foreground">Avtomatik demo ma'lumotlar</div>
+                </div>
+                <Switch
+                  data-testid="settings-demo-toggle"
+                  checked={demoMode}
+                  onCheckedChange={(v) => setDemoMode(!!v)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-2xl bg-secondary/15 px-3 py-3">
+                <div>
+                  <div className="text-sm font-semibold">Offline mode</div>
+                  <div className="text-xs text-muted-foreground">Keshdan o'qish</div>
+                </div>
+                <Switch
+                  data-testid="settings-offline-toggle"
+                  checked={offlineMode}
+                  onCheckedChange={(v) => setOfflineMode(!!v)}
+                />
+              </div>
+
+              <Button
+                data-testid="settings-demo-reset-button"
+                variant="secondary"
+                className="w-full rounded-2xl"
+                onClick={onResetDemo}
+              >
+                Demo ma'lumotlarni reset
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="settings-llm-card" className="mt-4 rounded-3xl">
+          <CardContent className="p-4">
+            <div className="text-base font-semibold">API Key</div>
+            <div className="mt-1 text-sm text-muted-foreground">Emergent universal key yoki OpenAI key (ixtiyoriy)</div>
+
+            <div className="mt-4 space-y-3">
+              <div className="grid gap-2">
+                <Label>Rejim</Label>
+                <Select value={llmProviderMode} onValueChange={setLlmProviderMode}>
+                  <SelectTrigger data-testid="settings-llm-mode" className="rounded-2xl">
+                    <SelectValue placeholder="Tanlang" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem data-testid="settings-llm-mode-emergent" value="emergent">
+                      Emergent universal key
+                    </SelectItem>
+                    <SelectItem data-testid="settings-llm-mode-openai" value="openai">
+                      OpenAI API key
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Key</Label>
+                <Textarea
+                  data-testid="settings-llm-key-input"
+                  className="rounded-2xl"
+                  value={llmKey}
+                  placeholder="sk-..."
+                  onChange={(e) => setLlmKey(e.target.value)}
+                />
+                <div data-testid="settings-llm-hint" className="text-xs text-muted-foreground">
+                  Agar bo'sh qoldirsangiz, default Emergent key ishlaydi.
+                </div>
+              </div>
+
+              <Button
+                data-testid="settings-llm-save-button"
+                className="w-full rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90"
+                onClick={onSaveLlmKey}
+              >
+                Keyni saqlash
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card data-testid="settings-admin-card" className="mt-4 rounded-3xl">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-3">
@@ -195,7 +304,6 @@ export default function SettingsPage() {
                   onCheckedChange={(v) => {
                     setAdminMode(!!v);
                     setRole(v ? "admin" : "farmer");
-                    // refresh
                     window.location.reload();
                   }}
                 />
@@ -205,7 +313,7 @@ export default function SettingsPage() {
             <Separator className="my-4" />
 
             <div className="text-sm text-muted-foreground">
-              Admin bo‘lsa: pending e’lonlar ko‘rinadi, tasdiqlash/o‘chirish ishlaydi.
+              Admin bo'lsa: pending e'lonlar ko'rinadi, tasdiqlash/o'chirish ishlaydi.
             </div>
           </CardContent>
         </Card>
@@ -255,7 +363,7 @@ export default function SettingsPage() {
         </Card>
 
         <div data-testid="settings-offline-note" className="mt-4 rounded-2xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">
-          Offline mode: oldin ko‘rilgan sahifa va ma’lumotlar keshdan ochiladi.
+          Offline mode: oldin ko'rilgan sahifa va ma'lumotlar keshdan ochiladi.
         </div>
       </div>
     </div>
