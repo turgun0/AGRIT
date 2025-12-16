@@ -86,6 +86,13 @@ export async function listAssets(params) {
   return data;
 }
 
+export async function getAsset(assetId) {
+  const api = getApiClient();
+  // We don't have a dedicated endpoint; fetch from list and pick.
+  const { data } = await api.get("/assets", { params: {} });
+  return (data || []).find((x) => x.id === assetId);
+}
+
 export async function createAsset(type, payload) {
   const api = getApiClient();
   const { data } = await api.post(`/assets/${type}`, payload);
