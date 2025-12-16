@@ -16,6 +16,7 @@ from starlette.middleware.cors import CORSMiddleware
 from emergentintegrations.llm.chat import FileContent, LlmChat, UserMessage
 
 from agrit_models import (
+    PhotoHistoryItem,
     AiChatRequest,
     AiChatResponse,
     AiPhotoRequest,
@@ -1018,8 +1019,8 @@ async def reject_rental_listing(listing_id: str, x_agrit_role: Optional[str] = H
 # ----------------------------
 
 
-def _llm_chat(session_id: str) -> LlmChat:
-    api_key = os.environ.get("EMERGENT_LLM_KEY")
+def _llm_chat(session_id: str, key_override: Optional[str] = None) -> LlmChat:
+    api_key = (key_override or "").strip() or os.environ.get("EMERGENT_LLM_KEY")
     if not api_key:
         raise RuntimeError("EMERGENT_LLM_KEY topilmadi")
     system_message = (
@@ -1042,7 +1043,11 @@ async def _save_ai_message(device_id: str, session_id: str, role: str, content: 
 
 
 @api_router.post("/ai/chat", response_model=AiChatResponse)
-async def ai_chat(payload: AiChatRequest, x_agrit_device_id: Optional[str] = Header(default=None)):
+async def ai_chat(
+    payload: AiChatRequest,
+    x_agrit_device_id: Optional[str] = Header(default=None),
+    x_agrit_llm_key: Optional[str] = Header(default=None),
+):
     device_id = get_device_id(x_agrit_device_id)
     await ensure_demo_seed(db, device_id)
 
@@ -1059,7 +1064,11 @@ async def ai_chat(payload: AiChatRequest, x_agrit_device_id: Optional[str] = Hea
 
 
 @api_router.post("/ai/photo", response_model=AiPhotoResponse)
-async def ai_photo(payload: AiPhotoRequest, x_agrit_device_id: Optional[str] = Header(default=None)):
+async def ai_photo(
+    payload: AiPhotoRequest,
+    x_agrit_device_id: Optional[str] = Header(default=None),
+    x_agrit_llm_key: Optional[str] = Header(default=None),
+):
     device_id = get_device_id(x_agrit_device_id)
     await ensure_demo_seed(db, device_id)
 
@@ -1095,6 +1104,37 @@ async def ai_photo(payload: AiPhotoRequest, x_agrit_device_id: Optional[str] = H
 
     parsed: Dict[str, Any] = {}
     raw = answer
+
+    # Save Photo AI history (archive)
+    try:
+        await db.photo_ai_history.insert_one(
+
+
+@api_router.get("/ai/history/photos", response_model=List[PhotoHistoryItem])
+async def ai_photo_history(
+    limit: int = 50,
+    x_agrit_device_id: Optional[str] = Header(default=None),
+):
+    device_id = get_device_id(x_agrit_device_id)
+    await ensure_demo_seed(db, device_id)
+
+    limit = max(1, min(200, int(limit)))
+    items = await db.photo_ai_history.find({"device_id": device_id}, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return [PhotoHistoryItem(**i) for i in items]
+
+            {
+                "id": new_id(),
+                "device_id": device_id,
+                "session_id": payload.session_id,
+                "image_base64": safe_png_b64,
+                "result": parsed,
+                "created_at": now_utc(),
+            }
+        )
+    except Exception:
+        # best-effort
+        pass
+
     try:
         parsed = json.loads(answer)
     except Exception:

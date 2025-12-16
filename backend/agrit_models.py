@@ -132,6 +132,7 @@ class MarketListing(ApiBase):
     location: str
     region: str
     image_base64: Optional[str] = None
+    availability: Optional[Literal["available", "limited", "expired"]] = "available"
     price_history: List[Dict[str, Any]] = Field(default_factory=list)
     created_at: datetime
 
@@ -143,6 +144,7 @@ class MarketListingCreate(ApiBase):
     location: str
     region: str
     image_base64: Optional[str] = None
+    availability: Optional[Literal["available", "limited", "expired"]] = "available"
 
 
 class RentalListing(ApiBase):
@@ -198,6 +200,15 @@ class AiPhotoResponse(ApiBase):
     session_id: str
     result: Dict[str, Any]
     raw_text: Optional[str] = None
+
+
+class PhotoHistoryItem(ApiBase):
+    id: str
+    device_id: str
+    session_id: str
+    image_base64: str
+    result: Dict[str, Any]
+    created_at: datetime
 
 
 class CommunityUser(ApiBase):
