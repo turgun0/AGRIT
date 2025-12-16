@@ -294,8 +294,8 @@ async def ensure_demo_seed(db: AsyncIOMotorDatabase, device_id: str) -> Dict[str
     # global seed content: upsert by id
     await db.market_listings.update_one({"id": market_listing["id"]}, {"$set": market_listing}, upsert=True)
     await db.rental_listings.update_one({"id": rental_listing["id"]}, {"$set": rental_listing}, upsert=True)
-    for l in lessons:
-        await db.lessons.update_one({"id": l["id"]}, {"$set": l}, upsert=True)
+    for lesson_doc in lessons:
+        await db.lessons.update_one({"id": lesson_doc["id"]}, {"$set": lesson_doc}, upsert=True)
     for n in news:
         await db.news.update_one({"id": n["id"]}, {"$set": n}, upsert=True)
 
