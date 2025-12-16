@@ -460,7 +460,7 @@ export default function MarketPage() {
                 Joy: <span data-testid="market-details-location" className="text-foreground">{details.location}</span>
               </div>
               <div className="text-sm text-muted-foreground">
-                Region: <span data-testid="market-details-region" className="text-foreground">{details.region}</span>
+                Hudud: <span data-testid="market-details-region" className="text-foreground">{details.region}</span>
               </div>
               <Button
                 data-testid="market-details-contact"

@@ -87,6 +87,15 @@ export default function LessonsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
+                      {it.thumbnail_url ? (
+                        <img
+                          data-testid={`lesson-thumbnail-${it.id}`}
+                          src={it.thumbnail_url}
+                          alt={it.title}
+                          className="mb-3 h-36 w-full rounded-[12px] object-cover"
+                          loading="lazy"
+                        />
+                      ) : null}
                       <div data-testid={`lesson-title-${it.id}`} className="text-base font-semibold truncate">
                         {it.title}
                       </div>

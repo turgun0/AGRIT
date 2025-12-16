@@ -12,20 +12,20 @@ import { aiChat, aiPhoto, bootstrap } from "@/lib/agritApi";
 import { fileToBase64 } from "@/lib/offline";
 
 function bubbleClass({ role, level }) {
-  // UX spec: Left = Farmer, Right = AI
-  const isFarmer = role === "user";
-  if (isFarmer) return "bg-secondary/15 text-foreground";
+  // Talab: foydalanuvchi (AI'ga savol) — O‘NG tomonda, AI javobi — CHAP tomonda
+  const isUser = role === "user";
+  if (isUser) return "bg-primary text-primary-foreground";
 
   // AI color-coded responses: Green OK, Orange Ehtiyot, Red Muammo
   if (level === "danger") return "bg-[#B91C1C] text-white";
   if (level === "warn") return "bg-accent text-accent-foreground";
-  return "bg-primary text-primary-foreground";
+  return "bg-secondary/15 text-foreground";
 }
 
 function Bubble({ role, text, level, testid }) {
-  const isFarmer = role === "user";
+  const isUser = role === "user";
   return (
-    <div data-testid={testid} className={`flex ${isFarmer ? "justify-start" : "justify-end"}`}>
+    <div data-testid={testid} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[85%] rounded-[12px] px-4 py-3 text-sm ${bubbleClass({ role, level })}`}>
         {text}
       </div>

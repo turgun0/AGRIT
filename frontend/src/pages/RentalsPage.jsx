@@ -189,7 +189,7 @@ export default function RentalsPage() {
                       className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
                       onClick={() => nav("/community")}
                     >
-                      Apply
+                      Ariza
                     </Button>
                     <Button
                       data-testid={`rental-save-${it.id}`}
@@ -204,7 +204,7 @@ export default function RentalsPage() {
                       }}
                     >
                       <Bookmark className="mr-2 h-4 w-4" />
-                      Save
+                      Saqlash
                     </Button>
                   </div>
                 </div>
