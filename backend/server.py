@@ -886,7 +886,6 @@ async def create_market_listing(
         "seller_user_id": prof["id"],
         "status": "pending",
         **payload.model_dump(),
-        "availability": payload.availability or "available",
         "price_history": [
             {"day": datetime.now(timezone.utc).date().isoformat(), "price_uzs": payload.price_uzs}
         ],
