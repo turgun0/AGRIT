@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
-import { exportCsv, getProfile, getRoleValue, setRole, updateProfile } from "@/lib/agritApi";
+import { demoReset, exportCsv, getProfile, getRoleValue, setRole, updateProfile } from "@/lib/agritApi";
 
 const REGIONS = [
   "Toshkent",
