@@ -39,6 +39,8 @@ async def ensure_demo_seed(db: AsyncIOMotorDatabase, device_id: str) -> Dict[str
         "region": region,
         "role": "farmer",
         "language": "uz",
+        "email": None,
+        "phone": None,
         "created_at": now_utc(),
     }
 

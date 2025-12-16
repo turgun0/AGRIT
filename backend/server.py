@@ -464,6 +464,10 @@ async def update_profile(payload: ProfileUpdate, x_agrit_device_id: Optional[str
         update["region"] = payload.region
     if payload.language is not None:
         update["language"] = payload.language
+    if payload.email is not None:
+        update["email"] = payload.email
+    if payload.phone is not None:
+        update["phone"] = payload.phone
 
     if update:
         await db.profiles.update_one({"device_id": device_id}, {"$set": update})
