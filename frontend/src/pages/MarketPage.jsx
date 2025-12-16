@@ -38,9 +38,13 @@ function trendIcon(trend) {
 }
 
 function availabilityBadge(av) {
-  if (av === "available") return { cls: "bg-primary text-primary-foreground", label: "available", Icon: BadgeCheck };
-  if (av === "limited") return { cls: "bg-accent text-accent-foreground", label: "limited", Icon: BadgeAlert };
-  return { cls: "bg-muted text-muted-foreground", label: "expired", Icon: BadgeMinus };
+  if (av === "available") {
+    return { cls: "bg-primary text-primary-foreground", label: "mavjud", Icon: BadgeCheck };
+  }
+  if (av === "limited") {
+    return { cls: "bg-accent text-accent-foreground", label: "cheklangan", Icon: BadgeAlert };
+  }
+  return { cls: "bg-muted text-muted-foreground", label: "muddat tugagan", Icon: BadgeMinus };
 }
 
 export default function MarketPage() {
