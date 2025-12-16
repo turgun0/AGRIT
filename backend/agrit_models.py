@@ -123,6 +123,7 @@ class TaskCreate(ApiBase):
 
 
 ListingStatus = Literal["pending", "approved", "rejected"]
+Availability = Literal["available", "limited", "expired"]
 
 
 class MarketListing(ApiBase):
@@ -136,7 +137,8 @@ class MarketListing(ApiBase):
     location: str
     region: str
     image_base64: Optional[str] = None
-    availability: Optional[Literal["available", "limited", "expired"]] = "available"
+    image_url: Optional[str] = None
+    availability: Availability = "available"
     price_history: List[Dict[str, Any]] = Field(default_factory=list)
     created_at: datetime
 
@@ -148,7 +150,8 @@ class MarketListingCreate(ApiBase):
     location: str
     region: str
     image_base64: Optional[str] = None
-    availability: Optional[Literal["available", "limited", "expired"]] = "available"
+    image_url: Optional[str] = None
+    availability: Availability = "available"
 
 
 class RentalListing(ApiBase):
@@ -163,6 +166,7 @@ class RentalListing(ApiBase):
     availability: str
     region: str
     media_base64: Optional[str] = None
+    media_url: Optional[str] = None
     created_at: datetime
 
 
@@ -174,6 +178,7 @@ class RentalListingCreate(ApiBase):
     availability: str
     region: str
     media_base64: Optional[str] = None
+    media_url: Optional[str] = None
 
 
 class WeatherCurrent(ApiBase):
@@ -274,6 +279,7 @@ class Lesson(ApiBase):
     title: str
     kind: Literal["video", "pdf"]
     url: str
+    thumbnail_url: Optional[str] = None
     description: Optional[str] = None
     created_at: datetime
 
@@ -283,4 +289,5 @@ class NewsItem(ApiBase):
     title: str
     body: str
     category: str
+    image_url: Optional[str] = None
     created_at: datetime
