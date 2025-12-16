@@ -18,6 +18,7 @@ import NazoratPage from "@/pages/NazoratPage";
 import PhotoAiPage from "@/pages/PhotoAiPage";
 import PhotoAiHistoryPage from "@/pages/PhotoAiHistoryPage";
 import AssetsListPage from "@/pages/AssetsListPage";
+import AssetDetailPage from "@/pages/AssetDetailPage";
 
 import { seedDemo } from "@/lib/agritApi";
 
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/photo-ai" element={<PhotoAiPage />} />
             <Route path="/photo-ai/history" element={<PhotoAiHistoryPage />} />
             <Route path="/assets/:type" element={<AssetsListPage />} />
+            <Route path="/asset/:assetId" element={<AssetDetailPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
