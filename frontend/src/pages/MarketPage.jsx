@@ -136,13 +136,13 @@ export default function MarketPage() {
 
   return (
     <div data-testid="page-market" className="mx-auto max-w-3xl">
-      <TopBar title="Market" subtitle={boot?.profile?.region || ""} weather={boot?.weather} />
+      <TopBar title="Bozor" subtitle={boot?.profile?.region || ""} weather={boot?.weather} />
 
       <div className="px-4 pb-6">
         <div className="rounded-[12px] border border-border bg-card p-4 shadow-[var(--agrit-shadow)]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-base font-semibold">Agro Market</div>
+              <div className="text-base font-semibold">Agro Bozor</div>
               <div data-testid="market-subtitle" className="mt-1 text-sm text-muted-foreground">
                 Sotish / sotib olish + narx trend
               </div>
@@ -211,7 +211,7 @@ export default function MarketPage() {
                 className="rounded-2xl"
                 onClick={() => reload(tab)}
               >
-                Filter
+                Filtr
               </Button>
             </div>
           </div>
@@ -220,16 +220,16 @@ export default function MarketPage() {
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList data-testid="market-tabs" className="w-full rounded-2xl bg-secondary/15">
                 <TabsTrigger data-testid="market-tab-all" className="rounded-2xl" value="all">
-                  All
+                  Hammasi
                 </TabsTrigger>
                 <TabsTrigger data-testid="market-tab-crops" className="rounded-2xl" value="crops">
-                  Crops
+                  Ekinlar
                 </TabsTrigger>
                 <TabsTrigger data-testid="market-tab-livestock" className="rounded-2xl" value="livestock">
-                  Livestock
+                  Chorva
                 </TabsTrigger>
                 <TabsTrigger data-testid="market-tab-equipment" className="rounded-2xl" value="equipment">
-                  Equipment
+                  Texnika
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -239,7 +239,7 @@ export default function MarketPage() {
         <div className="mt-4 rounded-[12px] border border-border bg-background p-4 shadow-[var(--agrit-shadow)]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-base font-semibold">Market Intelligence</div>
+              <div className="text-base font-semibold">Bozor tahlili</div>
               <div data-testid="market-insights-reco" className="mt-1 text-sm text-muted-foreground">
                 {insights?.recommendation || "Hisoblanmoqda..."}
               </div>
@@ -351,14 +351,14 @@ export default function MarketPage() {
       >
         <span className="inline-flex items-center gap-2">
           <Plus className="h-4 w-4" />
-          Post E'lon
+          E’lon berish
         </span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent data-testid="market-add-dialog" className="max-w-lg rounded-3xl">
           <DialogHeader>
-            <DialogTitle data-testid="market-add-dialog-title">Market e’loni</DialogTitle>
+            <DialogTitle data-testid="market-add-dialog-title">Bozor e’loni</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-3">
@@ -369,9 +369,9 @@ export default function MarketPage() {
                   <SelectValue placeholder="Tanlang" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem data-testid="market-add-cat-crops" value="crops">Crops</SelectItem>
-                  <SelectItem data-testid="market-add-cat-livestock" value="livestock">Livestock</SelectItem>
-                  <SelectItem data-testid="market-add-cat-equipment" value="equipment">Equipment</SelectItem>
+                  <SelectItem data-testid="market-add-cat-crops" value="crops">Ekinlar</SelectItem>
+                  <SelectItem data-testid="market-add-cat-livestock" value="livestock">Chorva</SelectItem>
+                  <SelectItem data-testid="market-add-cat-equipment" value="equipment">Texnika</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -424,9 +424,9 @@ export default function MarketPage() {
                   <SelectValue placeholder="Tanlang" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem data-testid="market-add-avail-available" value="available">available</SelectItem>
-                  <SelectItem data-testid="market-add-avail-limited" value="limited">limited</SelectItem>
-                  <SelectItem data-testid="market-add-avail-expired" value="expired">expired</SelectItem>
+                  <SelectItem data-testid="market-add-avail-available" value="available">Mavjud</SelectItem>
+                  <SelectItem data-testid="market-add-avail-limited" value="limited">Cheklangan</SelectItem>
+                  <SelectItem data-testid="market-add-avail-expired" value="expired">Muddat tugagan</SelectItem>
                 </SelectContent>
               </Select>
             </div>

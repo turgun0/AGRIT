@@ -13,7 +13,7 @@ import {
 
 const items = [
   { to: "/", label: "Mening Xo‘jaliklarim", icon: Home, testid: "nav-my-farms" },
-  { to: "/market", label: "Market", icon: TrendingUp, testid: "nav-market" },
+  { to: "/market", label: "Bozor", icon: TrendingUp, testid: "nav-market" },
   { to: "/ai", label: "AI Yordamchi", icon: Bot, testid: "nav-ai" },
   { to: "/rentals", label: "Ijara Bozori", icon: Package, testid: "nav-rentals" },
   { to: "/community", label: "Fermerlar Hamjamiyati", icon: Users, testid: "nav-community" },
