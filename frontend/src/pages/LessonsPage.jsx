@@ -91,6 +91,18 @@ export default function LessonsPage() {
                         {it.title}
                       </div>
                       <div className="mt-1 text-sm text-muted-foreground">{it.description || ""}</div>
+
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between">
+                          <div data-testid={`lesson-progress-label-${it.id}`} className="text-xs font-semibold text-muted-foreground">
+                            Progress
+                          </div>
+                          <div data-testid={`lesson-progress-value-${it.id}`} className="text-xs text-muted-foreground">
+                            {Math.min(100, progress[it.id] || 0)}%
+                          </div>
+                        </div>
+                        <Progress data-testid={`lesson-progress-bar-${it.id}`} className="mt-2 h-2" value={Math.min(100, progress[it.id] || 0)} />
+                      </div>
                       <div className="mt-2 flex items-center gap-2">
                         <Badge data-testid={`lesson-kind-${it.id}`} variant="secondary" className="rounded-full">
                           {it.kind}
