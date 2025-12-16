@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera, ChevronLeft, PlusCircle, Sparkles } from "lucide-react";
+import { Camera, ChevronLeft, History, PlusCircle, Sparkles } from "lucide-react";
 
 import TopBar from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
@@ -72,15 +72,26 @@ export default function PhotoAiPage() {
         subtitle={boot?.profile?.region || ""}
         weather={boot?.weather}
         right={
-          <Button
-            data-testid="photo-ai-back-button"
-            variant="secondary"
-            className="rounded-full"
-            onClick={() => nav(-1)}
-          >
-            <ChevronLeft className="mr-2 h-4 w-4" />
-            Orqaga
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              data-testid="photo-ai-history-button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => nav("/photo-ai/history")}
+            >
+              <History className="mr-2 h-4 w-4" />
+              Tarix
+            </Button>
+            <Button
+              data-testid="photo-ai-back-button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => nav(-1)}
+            >
+              <ChevronLeft className="mr-2 h-4 w-4" />
+              Orqaga
+            </Button>
+          </div>
         }
       />
 

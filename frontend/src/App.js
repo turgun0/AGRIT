@@ -16,6 +16,7 @@ import SettingsPage from "@/pages/SettingsPage";
 import CalendarPage from "@/pages/CalendarPage";
 import NazoratPage from "@/pages/NazoratPage";
 import PhotoAiPage from "@/pages/PhotoAiPage";
+import PhotoAiHistoryPage from "@/pages/PhotoAiHistoryPage";
 import AssetsListPage from "@/pages/AssetsListPage";
 
 import { seedDemo } from "@/lib/agritApi";
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/nazorat" element={<NazoratPage />} />
             <Route path="/photo-ai" element={<PhotoAiPage />} />
+            <Route path="/photo-ai/history" element={<PhotoAiHistoryPage />} />
             <Route path="/assets/:type" element={<AssetsListPage />} />
           </Route>
         </Routes>
